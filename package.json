@@ -1,0 +1,19 @@
+{
+  "name": "fagurul-de-aur-cinematic",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host --port 5205",
+    "build": "vite build",
+    "preview": "vite preview --host --port 5205",
+    "media": "bash scripts/encode.sh"
+  },
+  "devDependencies": {
+    "vite": "^6.4.6"
+  },
+  "dependencies": {
+    "gsap": "^3.15.1",
+    "lenis": "^1.3.28"
+  }
+}

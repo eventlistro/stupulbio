@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "flat-type-hierarchy",
+        "value": "*",
+        "files": [
+          "index.html"
+        ],
+        "createdAt": "2026-11-25T09:53:35.485Z",
+        "reason": "Claude triage: headings are clamp(2.75rem–8.5rem) vs 1rem body in src/style.css (≥2.75× step); the scanner can't see the external stylesheet"
+      }
+    ]
+  }
+}

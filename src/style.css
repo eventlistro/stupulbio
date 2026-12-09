@@ -1,0 +1,664 @@
+/* Fagurul de Aur — cinematic */
+
+:root {
+  /* Paletă extrasă din heromiere.png (media marginii stângi) */
+  --bg: #dac4a7;
+  --bg-rgb: 218, 196, 167;
+  --ink: #2a1a0c;
+  --ink-soft: #4a3420;
+  --cream: #f6efe3;
+  --gold: #c98a1b;
+
+  --serif: "Cormorant Garamond", "Cormorant", Georgia, "Times New Roman", serif;
+  --sans: "Inter", "Manrope", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --gutter: clamp(1.25rem, 5vw, 4.5rem);
+  --header-h: 4.25rem;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  background: var(--bg);
+}
+
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 1rem;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: clip;
+}
+
+img,
+video,
+canvas,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+a {
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 4px;
+  border-radius: 4px;
+}
+
+.skip {
+  position: absolute;
+  left: 1rem;
+  top: -4rem;
+  z-index: 100;
+  padding: 0.75rem 1.25rem;
+  background: var(--ink);
+  color: var(--cream);
+  border-radius: 999px;
+  text-decoration: none;
+  transition: top 0.3s var(--ease-out);
+}
+.skip:focus {
+  top: 1rem;
+}
+
+/* ───────── Header ───────── */
+.topbar {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: var(--header-h);
+  padding: env(safe-area-inset-top) var(--gutter) 0;
+  pointer-events: none;
+  transition: opacity 0.8s var(--ease-out), transform 0.8s var(--ease-out);
+}
+.topbar > * {
+  pointer-events: auto;
+}
+.topbar.is-hidden {
+  opacity: 0;
+  transform: translateY(-0.75rem);
+}
+.topbar.is-hidden > * {
+  pointer-events: none;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7rem;
+  text-decoration: none;
+  min-height: 48px;
+}
+.brand img {
+  width: 30px;
+  height: auto;
+}
+.brand__name {
+  font-family: var(--serif);
+  font-weight: 600;
+  font-size: 0.95rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+
+.topbar__cta {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 1.15rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: var(--ink);
+  /* pastila translucidă păstrează contrastul și peste prim-planul închis din hero */
+  background: rgba(var(--bg-rgb), 0.72);
+  -webkit-backdrop-filter: blur(10px) saturate(1.1);
+  backdrop-filter: blur(10px) saturate(1.1);
+  box-shadow: inset 0 0 0 1px rgba(42, 26, 12, 0.12);
+  transition: box-shadow 0.9s var(--ease-out), background-color 0.9s var(--ease-out);
+}
+.topbar__cta:hover {
+  box-shadow: inset 0 0 0 1px rgba(201, 138, 27, 0.8);
+  background: rgba(var(--bg-rgb), 0.9);
+}
+
+/* ───────── Stage (fixed media) ───────── */
+.stage {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  height: 100svh;
+  overflow: hidden;
+  background: var(--bg);
+  contain: strict;
+}
+
+.layer {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  will-change: opacity, transform;
+  /* Mobil: împinge subiectul spre jos ca textul să stea în treimea de sus */
+  --shift-y: 9svh;
+  --shift-x: 0px;
+}
+.layer[data-layer="2-lingura-borcan"] {
+  --shift-y: 13svh; /* lingura intră de sus: mai mult loc pentru text */
+}
+.layer.is-hero {
+  opacity: 1;
+}
+
+.layer__media,
+.layer__poster,
+.layer__poster img,
+.layer canvas,
+.layer video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.layer__media {
+  top: var(--shift-y);
+  left: var(--shift-x);
+  width: calc(100% - var(--shift-x));
+  height: calc(100% - var(--shift-y));
+}
+.layer__media > * {
+  object-fit: cover;
+  object-position: 50% 50%;
+}
+.layer canvas {
+  object-fit: initial;
+}
+
+/* Posterul stă sub motor, deci nu apare niciodată ecran negru */
+.layer__poster {
+  top: var(--shift-y);
+  left: var(--shift-x);
+  width: calc(100% - var(--shift-x));
+  height: calc(100% - var(--shift-y));
+}
+.layer__poster img {
+  object-fit: cover;
+}
+
+/* Gradient pentru lizibilitate: treimea de sus pe mobil */
+.layer__shade {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(
+      180deg,
+      rgba(var(--bg-rgb), 1) 0,
+      rgba(var(--bg-rgb), 1) var(--shift-y),
+      rgba(var(--bg-rgb), 0.86) calc(var(--shift-y) + 12svh),
+      rgba(var(--bg-rgb), 0.55) 34svh,
+      rgba(var(--bg-rgb), 0) 52svh
+    ),
+    linear-gradient(0deg, rgba(var(--bg-rgb), 0.35) 0, rgba(var(--bg-rgb), 0) 18svh);
+}
+
+/* ───────── Chapters (scroll spacers with sticky copy) ───────── */
+main {
+  position: relative;
+  z-index: 10;
+}
+
+.chapter {
+  position: relative;
+  /* 100svh ecran + ~175svh de scroll cât clipul avansează */
+  height: 275svh;
+}
+.chapter__sticky {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  padding: calc(var(--header-h) + env(safe-area-inset-top) + 3svh) var(--gutter) 2rem;
+}
+
+.copy {
+  max-width: 34rem;
+}
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0 0 1rem;
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+.eyebrow::before {
+  content: "";
+  width: 1.75rem;
+  height: 1px;
+  background: var(--gold);
+}
+
+.display {
+  margin: 0;
+  font-family: var(--serif);
+  font-weight: 500;
+  font-size: clamp(2.75rem, 12.5vw, 4.25rem);
+  line-height: 0.98;
+  letter-spacing: -0.015em;
+  color: var(--ink);
+  text-wrap: balance;
+}
+h1.display {
+  font-size: clamp(3.1rem, 14.5vw, 4.75rem);
+}
+
+.lede {
+  margin: 1rem 0 1.75rem;
+  font-size: 1.0625rem;
+  line-height: 1.5;
+  color: var(--ink-soft);
+  max-width: 22rem;
+}
+
+.body {
+  margin: 1.1rem 0 0;
+  font-size: 1rem;
+  line-height: 1.65;
+  color: var(--ink-soft);
+  max-width: 27rem;
+}
+
+.notes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1.1rem;
+  margin: 1rem 0 0;
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 1.3rem;
+  color: var(--ink);
+}
+.notes span + span::before {
+  content: "·";
+  margin-right: 1.1rem;
+  color: var(--gold);
+  font-style: normal;
+}
+
+/* Trăsături (secțiunea 3) */
+.traits {
+  list-style: none;
+  margin: 1.5rem 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+  max-width: 30rem;
+}
+.trait {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+.trait svg {
+  width: 28px;
+  height: 28px;
+  margin-bottom: 0.35rem;
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.trait__name {
+  font-family: var(--serif);
+  font-weight: 600;
+  font-size: 1.15rem;
+  line-height: 1.15;
+}
+.trait__note {
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  color: var(--ink-soft);
+}
+
+/* ───────── Button ───────── */
+.btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  min-height: 52px;
+  padding: 0 1.75rem 0 2rem;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--cream);
+  font-size: 0.875rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-decoration: none;
+  isolation: isolate;
+  overflow: hidden;
+  transition: color 0.9s var(--ease-out), box-shadow 0.9s var(--ease-out);
+  box-shadow: inset 0 0 0 1px rgba(201, 138, 27, 0);
+}
+.btn::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(120% 140% at 50% 120%, #6b4313 0%, #3a2410 55%, var(--ink) 100%);
+  opacity: 0;
+  transition: opacity 0.9s var(--ease-out);
+}
+.btn:hover::before,
+.btn:focus-visible::before {
+  opacity: 1;
+}
+.btn:hover,
+.btn:focus-visible {
+  box-shadow: inset 0 0 0 1px rgba(201, 138, 27, 0.75);
+  color: #fbe9c6;
+}
+.btn__arrow {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform 0.9s var(--ease-out);
+}
+.btn:hover .btn__arrow {
+  transform: translateX(4px);
+}
+.btn--lg {
+  min-height: 56px;
+  padding: 0 2rem 0 2.4rem;
+  margin-top: 1.75rem;
+  font-size: 0.9375rem;
+}
+
+/* ───────── Scroll cue (doar desktop) ───────── */
+.scroll-cue {
+  display: none;
+}
+
+/* ───────── Footer ───────── */
+.footer {
+  position: relative;
+  z-index: 20;
+  background: var(--bg);
+  padding: 6rem var(--gutter) calc(3rem + env(safe-area-inset-bottom));
+  text-align: center;
+}
+.footer::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 100%;
+  height: 40svh;
+  background: linear-gradient(0deg, rgba(var(--bg-rgb), 1), rgba(var(--bg-rgb), 0));
+  pointer-events: none;
+}
+.footer__inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+}
+.footer__logo {
+  width: 168px;
+  height: auto;
+  margin-bottom: 2rem;
+}
+.footer__place {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: 1.35rem;
+  font-weight: 500;
+}
+.footer__link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  font-size: 0.875rem;
+  letter-spacing: 0.12em;
+  text-decoration: none;
+  color: var(--ink-soft);
+  text-underline-offset: 6px;
+}
+.footer__link:hover {
+  text-decoration: underline;
+  text-decoration-color: var(--gold);
+}
+.footer__copy {
+  margin: 1.5rem 0 0;
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  color: var(--ink-soft);
+}
+
+/* ───────── Small phones ───────── */
+@media (max-width: 374px) {
+  .traits {
+    gap: 0.75rem;
+  }
+  .trait__note {
+    font-size: 0.75rem;
+  }
+  .brand__name {
+    letter-spacing: 0.16em;
+  }
+}
+
+/* ───────── Desktop: text în jumătatea stângă, subiectul în dreapta ───────── */
+@media (min-width: 768px) {
+  :root {
+    --header-h: 5.5rem;
+  }
+
+  .layer {
+    --shift-y: 0px;
+    --shift-x: 6vw;
+  }
+  .layer[data-layer="2-lingura-borcan"] {
+    --shift-y: 0px;
+  }
+  .layer[data-layer="3-albina-fagure"] {
+    --shift-x: 16vw; /* subiectul e mai spre centru */
+  }
+
+  .layer__shade {
+    background: linear-gradient(
+      90deg,
+      rgba(var(--bg-rgb), 1) 0,
+      rgba(var(--bg-rgb), 0.96) var(--shift-x),
+      rgba(var(--bg-rgb), 0.84) calc(var(--shift-x) + 18vw),
+      rgba(var(--bg-rgb), 0.45) calc(var(--shift-x) + 34vw),
+      rgba(var(--bg-rgb), 0) calc(var(--shift-x) + 50vw)
+    );
+  }
+  /* Hero începe foarte aproape pe celulele închise: gradient mai consistent */
+  .layer.is-hero .layer__shade {
+    background:
+      linear-gradient(
+        90deg,
+        rgba(var(--bg-rgb), 1) 0,
+        rgba(var(--bg-rgb), 0.95) calc(var(--shift-x) + 14vw),
+        rgba(var(--bg-rgb), 0.8) calc(var(--shift-x) + 26vw),
+        rgba(var(--bg-rgb), 0.4) calc(var(--shift-x) + 40vw),
+        rgba(var(--bg-rgb), 0) calc(var(--shift-x) + 54vw)
+      ),
+      linear-gradient(180deg, rgba(var(--bg-rgb), 0.5) 0, rgba(var(--bg-rgb), 0) 7rem);
+  }
+  .layer[data-layer="3-albina-fagure"] .layer__shade {
+    background: linear-gradient(
+      90deg,
+      rgba(var(--bg-rgb), 1) 0,
+      rgba(var(--bg-rgb), 1) var(--shift-x),
+      rgba(var(--bg-rgb), 0.9) calc(var(--shift-x) + 14vw),
+      rgba(var(--bg-rgb), 0.45) calc(var(--shift-x) + 28vw),
+      rgba(var(--bg-rgb), 0) calc(var(--shift-x) + 40vw)
+    );
+  }
+
+  .chapter__sticky {
+    justify-content: center;
+    padding-top: var(--header-h);
+    padding-bottom: var(--header-h);
+  }
+  .copy {
+    max-width: min(44vw, 40rem);
+  }
+  .display {
+    font-size: clamp(3.5rem, 6.2vw, 6.75rem);
+    line-height: 0.95;
+  }
+  h1.display {
+    font-size: clamp(4rem, 8vw, 8.5rem);
+    line-height: 0.92;
+  }
+  .lede {
+    font-size: 1.1875rem;
+    margin: 1.5rem 0 2.5rem;
+    max-width: 26rem;
+  }
+  .body {
+    font-size: 1.0625rem;
+    margin-top: 1.75rem;
+  }
+  .notes {
+    font-size: 1.5rem;
+    margin-top: 1.5rem;
+  }
+  .traits {
+    margin-top: 2.75rem;
+    gap: 2rem;
+    max-width: 36rem;
+  }
+  .trait svg {
+    width: 34px;
+    height: 34px;
+  }
+  .trait__name {
+    font-size: 1.3rem;
+  }
+  .trait__note {
+    font-size: 0.875rem;
+  }
+  .btn--lg {
+    margin-top: 2.5rem;
+    min-height: 60px;
+  }
+  .brand img {
+    width: 34px;
+  }
+  .footer {
+    padding-top: 8rem;
+  }
+  .footer__logo {
+    width: 200px;
+  }
+}
+
+@media (min-width: 1440px) {
+  .copy {
+    max-width: 42rem;
+  }
+}
+
+/* Indicator de scroll + cursor fin, doar pe dispozitive cu mouse */
+@media (min-width: 768px) and (hover: hover) and (pointer: fine) {
+  .scroll-cue {
+    position: absolute;
+    left: var(--gutter);
+    bottom: 2.5rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    font-size: 0.6875rem;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+  }
+  .scroll-cue__line {
+    position: relative;
+    width: 1px;
+    height: 56px;
+    background: rgba(42, 26, 12, 0.22);
+    overflow: hidden;
+  }
+  .scroll-cue__dot {
+    position: absolute;
+    left: 0;
+    top: -40%;
+    width: 1px;
+    height: 40%;
+    background: var(--ink);
+    animation: cue 2.4s var(--ease-out) infinite;
+  }
+  @keyframes cue {
+    0% {
+      top: -40%;
+    }
+    70%,
+    100% {
+      top: 100%;
+    }
+  }
+}
+
+/* ───────── Reduced motion ───────── */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+  .chapter {
+    height: 160svh;
+  }
+}
